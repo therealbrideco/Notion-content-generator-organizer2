@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Real Bride — Content Generator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #FAF8F4;
+    --warm-white: #FFFEF9;
+    --blush: #E8DDD5;
+    --rose: #C4A99A;
+    --deep: #2C2420;
+    --muted: #8C7B74;
+    --accent: #9B6B5A;
+    --success: #5A8C6B;
+    --error: #9B4A4A;
+    --border: rgba(44,36,32,0.12);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--deep);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--deep);
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .card {
+    background: var(--warm-white);
+    border: 0.5px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--border);
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  input {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    padding: 10px 14px;
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--cream);
+    color: var(--deep);
+    margin-bottom: 1.25rem;
+    transition: border-color 0.2s;
+    -webkit-text-security: disc;
+  }
+
+  input[type="text"] {
+    -webkit-text-security: none;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--rose);
+  }
+
+  input:last-of-type { margin-bottom: 0; }
+
+  .keys-toggle {
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 1.25rem;
+    user-select: none;
+    transition: color 0.2s;
+  }
+
+  .keys-toggle:hover { color: var(--accent); }
+
+  .keys-toggle .arrow {
+    font-size: 10px;
+    transition: transform 0.2s;
+  }
+
+  .keys-toggle.open .arrow { transform: rotate(90deg); }
+
+  .keys-section { display: none; margin-bottom: 1.25rem; }
+  .keys-section.open { display: block; }
+
+  .saved-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--success);
+    background: rgba(90,140,107,0.08);
+    border: 0.5px solid rgba(90,140,107,0.2);
+    border-radius: 20px;
+    padding: 2px 10px;
+    margin-left: 8px;
+  }
+
+  .url-row { position: relative; }
+
+  .url-row input { padding-right: 40px; }
+
+  .paste-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+
+  .paste-btn:hover { color: var(--accent); }
+
+  .generate-btn {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    padding: 14px;
+    border: 0.5px solid var(--deep);
+    border-radius: 8px;
+    background: var(--deep);
+    color: var(--warm-white);
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 1.5rem;
+  }
+
+  .generate-btn:hover { background: var(--accent); border-color: var(--accent); }
+  .generate-btn:active { transform: scale(0.99); }
+  .generate-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .steps {
+    display: none;
+    margin-top: 1rem;
+  }
+
+  .steps.visible { display: block; }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 0.5px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  .step:last-child { border-bottom: none; padding-bottom: 0; }
+  .step:first-child { padding-top: 0; }
+
+  .step-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 0.5px solid var(--border);
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .step-dot.active {
+    background: var(--blush);
+    border-color: var(--rose);
+    color: var(--accent);
+    animation: pulse 1.5s infinite;
+  }
+
+  .step-dot.done {
+    background: rgba(90,140,107,0.1);
+    border-color: rgba(90,140,107,0.3);
+    color: var(--success);
+  }
+
+  .step-dot.error {
+    background: rgba(155,74,74,0.1);
+    border-color: rgba(155,74,74,0.3);
+    color: var(--error);
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  .step-content { flex: 1; }
+
+  .step-title {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--deep);
+    line-height: 1.4;
+  }
+
+  .step-title.muted { color: var(--muted); }
+
+  .step-detail {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  .result-msg {
+    margin-top: 1.25rem;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    display: none;
+  }
+
+  .result-msg.success {
+    display: block;
+    background: rgba(90,140,107,0.08);
+    border: 0.5px solid rgba(90,140,107,0.2);
+    color: var(--success);
+  }
+
+  .result-msg.error {
+    display: block;
+    background: rgba(155,74,74,0.08);
+    border: 0.5px solid rgba(155,74,74,0.2);
+    color: var(--error);
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <p class="brand">The Real Bride Co.</p>
+    <h1>Content <em>Generator</em></h1>
+  </div>
+
+  <div class="card">
+    <div class="section-label">API Keys</div>
+
+    <div class="keys-toggle" id="keysToggle" onclick="toggleKeys()">
+      <span class="arrow">▶</span>
+      <span id="keysLabel">Configure keys</span>
+      <span id="savedBadge" class="saved-badge" style="display:none">✓ Saved</span>
+    </div>
+
+    <div class="keys-section" id="keysSection">
+      <label>Notion Integration Secret</label>
+      <input type="password" id="notionKey" placeholder="ntn_..." oninput="saveKeys()" />
+      <label>Anthropic API Key</label>
+      <input type="password" id="anthropicKey" placeholder="sk-ant-..." oninput="saveKeys()" />
+    </div>
+
+    <div class="section-label" style="margin-top: 1.5rem;">Subject Page</div>
+
+    <label>Notion Page URL</label>
+    <div class="url-row">
+      <input type="text" id="pageUrl" placeholder="https://www.notion.so/..." />
+      <button class="paste-btn" onclick="pasteUrl()" title="Paste from clipboard">📋</button>
+    </div>
+
+    <button class="generate-btn" id="generateBtn" onclick="generate()">Generate all 6 content pieces</button>
+  </div>
+
+  <div class="card steps" id="stepsCard">
+    <div class="section-label">Progress</div>
+    <div class="step" id="step1">
+      <div class="step-dot" id="dot1">1</div>
+      <div class="step-content">
+        <div class="step-title muted" id="title1">Read subject page</div>
+        <div class="step-detail" id="detail1"></div>
+      </div>
+    </div>
+    <div class="step" id="step2">
+      <div class="step-dot" id="dot2">2</div>
+      <div class="step-content">
+        <div class="step-title muted" id="title2">Generate content with Claude</div>
+        <div class="step-detail" id="detail2"></div>
+      </div>
+    </div>
+    <div class="step" id="step3">
+      <div class="step-dot" id="dot3">3</div>
+      <div class="step-content">
+        <div class="step-title muted" id="title3">Create 6 pieces in Content Calendar</div>
+        <div class="step-detail" id="detail3"></div>
+      </div>
+    </div>
+    <div class="step" id="step4">
+      <div class="step-dot" id="dot4">4</div>
+      <div class="step-content">
+        <div class="step-title muted" id="title4">Link pieces to subject page</div>
+        <div class="step-detail" id="detail4"></div>
+      </div>
+    </div>
+    <div class="result-msg" id="resultMsg"></div>
+  </div>
+
+  <p class="footer">Keys are saved locally in your browser only.</p>
+</div>
+
+<script>
+const CONTENT_DB_ID = '1c4a4782066980030000000000000000'.replace(/0+$/, '') + '1c4a4782-0669-8003-a140-f250b68a59db'.replace(/-/g,'');
+const CC_DB = '1c4a4782-0669-8003-a140-f250b68a59db';
+const CI_DS = 'f38c4d71-3a90-4fb8-b807-5f60cfb381d8';
+
+window.onload = () => {
+  const nk = localStorage.getItem('trb_notion_key');
+  const ak = localStorage.getItem('trb_anthropic_key');
+  if (nk) document.getElementById('notionKey').value = nk;
+  if (ak) document.getElementById('anthropicKey').value = ak;
+  if (nk && ak) {
+    document.getElementById('savedBadge').style.display = 'inline-flex';
+    document.getElementById('keysLabel').textContent = 'API keys configured';
+  }
+};
+
+function saveKeys() {
+  const nk = document.getElementById('notionKey').value.trim();
+  const ak = document.getElementById('anthropicKey').value.trim();
+  if (nk) localStorage.setItem('trb_notion_key', nk);
+  if (ak) localStorage.setItem('trb_anthropic_key', ak);
+  if (nk && ak) {
+    document.getElementById('savedBadge').style.display = 'inline-flex';
+    document.getElementById('keysLabel').textContent = 'API keys configured';
+  }
+}
+
+function toggleKeys() {
+  const sec = document.getElementById('keysSection');
+  const toggle = document.getElementById('keysToggle');
+  sec.classList.toggle('open');
+  toggle.classList.toggle('open');
+}
+
+async function pasteUrl() {
+  try {
+    const text = await navigator.clipboard.readText();
+    document.getElementById('pageUrl').value = text;
+  } catch { alert('Please paste the URL manually.'); }
+}
+
+function setStep(n, state, detail) {
+  const dot = document.getElementById('dot' + n);
+  const title = document.getElementById('title' + n);
+  const detailEl = document.getElementById('detail' + n);
+  dot.className = 'step-dot ' + state;
+  dot.textContent = state === 'done' ? '✓' : state === 'error' ? '✗' : n;
+  title.className = 'step-title' + (state === 'pending' ? ' muted' : '');
+  if (detail) detailEl.textContent = detail;
+}
+
+function showResult(msg, type) {
+  const el = document.getElementById('resultMsg');
+  el.textContent = msg;
+  el.className = 'result-msg ' + type;
+}
+
+function extractPageId(url) {
+  const clean = url.split('?')[0].split('#')[0];
+  const parts = clean.split('/');
+  const last = parts[parts.length - 1];
+  const id = last.replace(/-/g, '').slice(-32);
+  if (id.length === 32) {
+    return `${id.slice(0,8)}-${id.slice(8,12)}-${id.slice(12,16)}-${id.slice(16,20)}-${id.slice(20)}`;
+  }
+  return null;
+}
+
+async function nFetch(path, method, body, notionKey) {
+  const opts = {
+    method: method || 'GET',
+    headers: { 'Authorization': `Bearer ${notionKey}`, 'Notion-Version': '2022-06-28', 'Content-Type': 'application/json' }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(`https://api.notion.com/v1${path}`, opts);
+  return res.json();
+}
+
+async function generate() {
+  const notionKey = localStorage.getItem('trb_notion_key') || document.getElementById('notionKey').value.trim();
+  const anthropicKey = localStorage.getItem('trb_anthropic_key') || document.getElementById('anthropicKey').value.trim();
+  const pageUrl = document.getElementById('pageUrl').value.trim();
+
+  if (!notionKey || !anthropicKey) {
+    toggleKeys();
+    alert('Please enter your API keys first.');
+    return;
+  }
+  if (!pageUrl) { alert('Please enter a Notion page URL.'); return; }
+
+  const pageId = extractPageId(pageUrl);
+  if (!pageId) { alert('Could not parse the Notion page URL. Please check it and try again.'); return; }
+
+  document.getElementById('stepsCard').classList.add('visible');
+  document.getElementById('generateBtn').disabled = true;
+  document.getElementById('resultMsg').className = 'result-msg';
+  [1,2,3,4].forEach(n => setStep(n, 'pending', ''));
+
+  try {
+    setStep(1, 'active', 'Fetching page properties and content...');
+    const [pageData, blocksData] = await Promise.all([
+      nFetch(`/pages/${pageId}`, 'GET', null, notionKey),
+      nFetch(`/blocks/${pageId}/children`, 'GET', null, notionKey)
+    ]);
+
+    if (pageData.object === 'error') throw new Error('Could not read page: ' + pageData.message);
+
+    const subject = pageData.properties?.Subject?.title?.[0]?.plain_text || 'New Subject';
+    const pillar = pageData.properties?.['Content Pillar']?.select?.name || 'Styling & Education';
+    const coreMessage = pageData.properties?.['Core Message']?.rich_text?.[0]?.plain_text || '';
+
+    let pageText = '';
+    if (blocksData.results) {
+      blocksData.results.forEach(b => {
+        const richText = b[b.type]?.rich_text || [];
+        const text = richText.map(r => r.plain_text).join('');
+        if (text.trim()) pageText += text + '\n';
+      });
+    }
+    setStep(1, 'done', `Subject: "${subject}"`);
+
+    setStep(2, 'active', 'Writing content for all 6 formats...');
+    const claudeRes = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': anthropicKey, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are a content strategist for The Real Bride Co., a luxury bridal separates brand founded by Priscilla. Write compelling, on-brand content for 6 formats. Return ONLY a valid JSON array with exactly 6 objects. Each object must have these exact keys: format, channel, ideaConcept, hook, copy, visuals, cta. Formats must be exactly: "Long Form Content", "Carousel", "Short Form Content", "Blog Post", "Email", "Pinterest Posts". Channels: Instagram for first 3, Blog, Email, Pinterest. No markdown fences, no explanation, just the JSON array.`,
+        messages: [{ role: 'user', content: `Subject: ${subject}\nContent Pillar: ${pillar}\nCore Message: ${coreMessage}\nAdditional context: ${pageText}\n\nGenerate content for all 6 formats.` }]
+      })
+    });
+    const claudeData = await claudeRes.json();
+    if (claudeData.error) throw new Error('Claude error: ' + claudeData.error.message);
+    const rawText = claudeData.content?.filter(b => b.type === 'text').map(b => b.text).join('') || '';
+    let pieces;
+    try {
+      pieces = JSON.parse(rawText.replace(/```json|```/g, '').trim());
+    } catch {
+      throw new Error('Could not parse Claude response. Try again.');
+    }
+    setStep(2, 'done', `${pieces.length} pieces ready`);
+
+    setStep(3, 'active', 'Creating pages in Content Calendar...');
+    const emojis = { 'Long Form Content': '📝', 'Carousel': '🎠', 'Short Form Content': '🎬', 'Blog Post': '✍️', 'Email': '📧', 'Pinterest Posts': '📌' };
+    const createdIds = [];
+
+    for (const piece of pieces) {
+      const fmt = piece.format;
+      const emoji = emojis[fmt] || '📝';
+      const children = buildBlocks(piece, fmt);
+      const created = await nFetch('/pages', 'POST', {
+        parent: { database_id: CC_DB },
+        properties: {
+          Name: { title: [{ text: { content: `${emoji} ${subject} — ${fmt}` } }] },
+          Channel: { select: { name: piece.channel } },
+          Topic: { select: { name: pillar } },
+          Status: { status: { name: 'Not started' } }
+        },
+        children
+      }, notionKey);
+      if (created.id) createdIds.push(created.id);
+      setStep(3, 'active', `Created ${createdIds.length} of ${pieces.length}...`);
+    }
+    setStep(3, 'done', `${createdIds.length} pages created`);
+
+    setStep(4, 'active', 'Linking to subject page...');
+    await nFetch(`/pages/${pageId}`, 'PATCH', {
+      properties: { 'Content Pieces': { relation: createdIds.map(id => ({ id })) } }
+    }, notionKey);
+    setStep(4, 'done', 'All linked via Content Pieces relation');
+
+    showResult(`Done! All 6 content pieces created and linked to "${subject}".`, 'success');
+
+  } catch (err) {
+    [1,2,3,4].forEach(n => {
+      if (document.getElementById('dot' + n).className.includes('active')) setStep(n, 'error', err.message);
+    });
+    showResult('Error: ' + err.message, 'error');
+  }
+
+  document.getElementById('generateBtn').disabled = false;
+}
+
+function buildBlocks(piece, format) {
+  const toggle = (emoji, label, content) => ({
+    type: 'toggle',
+    toggle: {
+      rich_text: [{ type: 'text', text: { content: `${emoji} ${label}:` } }],
+      children: [{ type: 'paragraph', paragraph: { rich_text: [{ type: 'text', text: { content: content || '' } }] } }]
+    }
+  });
+
+  const blocks = [];
+  blocks.push(toggle('💡', 'Idea/Concept', piece.ideaConcept));
+
+  if (format === 'Carousel') {
+    blocks.push(toggle('🪝', 'Hook — Cover Slide', piece.hook));
+    blocks.push(toggle('📝', 'Slide Copy', piece.copy));
+  } else if (format === 'Short Form Content') {
+    blocks.push(toggle('🪝', 'Hook — First 3 Seconds', piece.hook));
+    blocks.push(toggle('📝', 'Script / Shot List', piece.copy));
+  } else if (format === 'Blog Post') {
+    blocks.push(toggle('🪝', 'Hook — Opening Line', piece.hook));
+    blocks.push(toggle('📝', 'Post Copy', piece.copy));
+  } else if (format === 'Email') {
+    blocks.push(toggle('🪝', 'Hook — Subject Line', piece.hook));
+    blocks.push(toggle('📝', 'Email Copy', piece.copy));
+  } else if (format === 'Pinterest Posts') {
+    blocks.push(toggle('🪝', 'Hook — Pin 1 Title', piece.hook));
+    blocks.push(toggle('📝', 'Pin Descriptions', piece.copy));
+  } else {
+    blocks.push(toggle('🪝', 'Hook', piece.hook));
+    blocks.push(toggle('📝', 'Copy', piece.copy));
+  }
+
+  blocks.push(toggle('📸', 'Visuals', piece.visuals));
+  blocks.push(toggle('🔗', format === 'Email' ? 'CTA — Button' : format === 'Carousel' ? 'CTA — Final Slide' : 'CTA', piece.cta));
+
+  blocks.push({
+    type: 'toggle',
+    toggle: {
+      rich_text: [{ type: 'text', text: { content: 'Explanation of terms' }, annotations: { italic: true } }],
+      children: [
+        { type: 'paragraph', paragraph: { rich_text: [{ type: 'text', text: { content: 'Content Pillar' }, annotations: { bold: true, italic: true } }] } },
+        ...['Brand & Founder — your story, your why, building in public',
+            'Product & Collection — the pieces themselves, fabric, construction, details',
+            'Styling & Education — how-to, styling tips, what to expect, buying guides',
+            'Social Proof — real brides, reviews, try-on reactions, testimonials',
+            'Promotional & Offer — launches, try-on program push, any direct commercial intent',
+            'Try-On Experience — the program specifically, unboxing, process, what to expect'
+        ].map(t => ({
+          type: 'bulleted_list_item',
+          bulleted_list_item: { rich_text: [{ type: 'text', text: { content: t }, annotations: { italic: true } }] }
+        }))
+      ]
+    }
+  });
+
+  return blocks;
+}
+</script>
+</body>
+</html>
